@@ -61,6 +61,12 @@ public class MapLibre extends AbstractVelocityJsComponent implements HasSize, Ha
      */
     public static final String MAPLIBRE_VERSION = "6.16.0";
 
+    /**
+     * The PMTiles JS library version, loaded lazily from unpkg.com the first time
+     * a source with a {@code pmtiles://} URL is used.
+     */
+    public static final String PMTILES_VERSION = "4.5.0";
+
     static GeometryFactory gf = new GeometryFactory(new PrecisionModel(PrecisionModel.FLOATING), 4326);
 
     private final HashMap<String, Layer> idToLayer = new HashMap<>();
@@ -241,8 +247,18 @@ public class MapLibre extends AbstractVelocityJsComponent implements HasSize, Ha
             // Expose the module as the maplibregl global, as the rest of the add-on
             // expects. Eager module dependencies are loaded before the following
             // JS invocations (e.g. mapinit.js) are executed.
+            // The pmtiles:// protocol (single-file PMTiles archives read with HTTP range
+            // requests) loads the PMTiles library only when the first such tile is requested,
+            // so maps without PMTiles sources do not pay for it. Kept on one line without
+            // '#' or '%' characters, as the module is passed as a plain data URL.
+            String pmtiles = "https://unpkg.com/pmtiles@" + PMTILES_VERSION + "/dist/pmtiles.js";
             current.getPage().addJsModule("data:text/javascript,import * as m from '"
-                    + dist + "maplibre-gl.mjs'; window.maplibregl = m;");
+                    + dist + "maplibre-gl.mjs'; window.maplibregl = m;"
+                    + " let p; const load = () => p ??= new Promise((ok, fail) => {"
+                    + " const s = document.createElement('script'); s.src = '" + pmtiles + "';"
+                    + " s.onload = () => ok(new window.pmtiles.Protocol()); s.onerror = fail;"
+                    + " document.head.appendChild(s); });"
+                    + " m.addProtocol('pmtiles', async (params, abort) => (await load()).tile(params, abort));");
         }
     }
 
