@@ -1437,20 +1437,21 @@
     ]
    ],
    "paint": {
-    "line-color": "#444",
+    "line-pattern": "meri:jyrkanne",
     "line-width": [
      "interpolate",
      [
-      "exponential",
-      1.55
+      "linear"
      ],
      [
       "zoom"
      ],
-     6,
-     0.7,
-     20,
-     20
+     13,
+     10,
+     15,
+     16,
+     17,
+     22
     ]
    }
   },
@@ -8727,9 +8728,99 @@
    "source": "meri",
    "source-layer": "syvyyskayra",
    "minzoom": 12,
+   "filter": [
+    "in",
+    [
+     "get",
+     "syvyys"
+    ],
+    [
+     "literal",
+     [
+      2,
+      3,
+      6,
+      10,
+      15,
+      20,
+      30,
+      50,
+      100,
+      200
+     ]
+    ]
+   ],
    "paint": {
     "line-color": "rgba(109, 109, 184, 0.5)",
     "line-width": 1
+   }
+  },
+  {
+   "id": "syvyyskayra-apu",
+   "type": "line",
+   "source": "meri",
+   "source-layer": "syvyyskayra",
+   "minzoom": 14,
+   "filter": [
+    "!",
+    [
+     "in",
+     [
+      "get",
+      "syvyys"
+     ],
+     [
+      "literal",
+      [
+       2,
+       3,
+       6,
+       10,
+       15,
+       20,
+       30,
+       50,
+       100,
+       200
+      ]
+     ]
+    ]
+   ],
+   "paint": {
+    "line-color": "rgba(109, 109, 184, 0.5)",
+    "line-width": 1,
+    "line-dasharray": [
+     4,
+     3
+    ]
+   }
+  },
+  {
+   "id": "johtolinja",
+   "type": "line",
+   "source": "meri",
+   "source-layer": "johtolinja",
+   "minzoom": 11,
+   "paint": {
+    "line-color": "rgba(0, 120, 0, 0.9)",
+    "line-width": [
+     "interpolate",
+     [
+      "exponential",
+      1.4
+     ],
+     [
+      "zoom"
+     ],
+     11,
+     0.6,
+     16,
+     1.5
+    ],
+    "line-dasharray": [
+     6,
+     4
+    ]
    }
   },
   {
@@ -8757,11 +8848,154 @@
    }
   },
   {
+   "id": "johtolinja-suunta",
+   "type": "symbol",
+   "source": "meri",
+   "source-layer": "johtolinja",
+   "minzoom": 13,
+   "filter": [
+    "has",
+    "suunta"
+   ],
+   "layout": {
+    "symbol-placement": "line",
+    "symbol-spacing": 600,
+    "text-field": [
+     "concat",
+     [
+      "number-format",
+      [
+       "get",
+       "suunta"
+      ],
+      {
+       "locale": "fi",
+       "min-fraction-digits": 1,
+       "max-fraction-digits": 1
+      }
+     ],
+     "°"
+    ],
+    "text-font": [
+     "Liberation Sans NLSFI"
+    ],
+    "text-size": [
+     "interpolate",
+     [
+      "exponential",
+      1.4
+     ],
+     [
+      "zoom"
+     ],
+     13,
+     10,
+     17,
+     13
+    ],
+    "text-offset": [
+     0,
+     -0.8
+    ]
+   },
+   "paint": {
+    "text-color": "rgb(0, 100, 0)",
+    "text-halo-color": "rgba(255, 255, 255, 0.8)",
+    "text-halo-width": 1.5
+   }
+  },
+  {
    "id": "syvyyskayra-nimio",
    "type": "symbol",
    "source": "meri",
    "source-layer": "syvyyskayra",
    "minzoom": 12,
+   "filter": [
+    "in",
+    [
+     "get",
+     "syvyys"
+    ],
+    [
+     "literal",
+     [
+      2,
+      3,
+      6,
+      10,
+      15,
+      20,
+      30,
+      50,
+      100,
+      200
+     ]
+    ]
+   ],
+   "layout": {
+    "symbol-placement": "line-center",
+    "text-field": [
+     "to-string",
+     [
+      "get",
+      "syvyys"
+     ]
+    ],
+    "text-font": [
+     "Liberation Sans NLSFI"
+    ],
+    "text-size": [
+     "interpolate",
+     [
+      "exponential",
+      1.4
+     ],
+     [
+      "zoom"
+     ],
+     10,
+     9,
+     20,
+     14
+    ]
+   },
+   "paint": {
+    "text-color": "rgba(100, 100, 200, 1)",
+    "text-halo-color": "rgba(255, 255, 255, 0.43)",
+    "text-halo-width": 2
+   }
+  },
+  {
+   "id": "syvyyskayra-nimio-apu",
+   "type": "symbol",
+   "source": "meri",
+   "source-layer": "syvyyskayra",
+   "minzoom": 14,
+   "filter": [
+    "!",
+    [
+     "in",
+     [
+      "get",
+      "syvyys"
+     ],
+     [
+      "literal",
+      [
+       2,
+       3,
+       6,
+       10,
+       15,
+       20,
+       30,
+       50,
+       100,
+       200
+      ]
+     ]
+    ]
+   ],
    "layout": {
     "symbol-placement": "line-center",
     "text-field": [
@@ -9085,7 +9319,7 @@
     ]
    ],
    "layout": {
-    "icon-image": "meri:beacon_byb",
+    "icon-image": "meri:kardinaali_ita",
     "icon-size": 0.75,
     "icon-allow-overlap": true
    }
@@ -9112,7 +9346,7 @@
     ]
    ],
    "layout": {
-    "icon-image": "meri:beacon_yby",
+    "icon-image": "meri:kardinaali_lansi",
     "icon-size": 0.75,
     "icon-allow-overlap": true
    }
@@ -9139,7 +9373,7 @@
     ]
    ],
    "layout": {
-    "icon-image": "meri:beacon_by",
+    "icon-image": "meri:kardinaali_pohjoinen",
     "icon-size": 0.75,
     "icon-allow-overlap": true
    }
@@ -9168,7 +9402,7 @@
     ]
    ],
    "layout": {
-    "icon-image": "meri:beacon_yb",
+    "icon-image": "meri:kardinaali_etela",
     "icon-size": 0.75,
     "icon-allow-overlap": true
    }
@@ -9218,23 +9452,23 @@
       ],
       "K"
      ],
-     "topo:SLl",
-     "topo:SVeri"
+     "meri:linjamerkki_valo",
+     "meri:linjamerkki"
     ],
     "icon-size": [
-     "case",
+     "interpolate",
      [
-      "==",
-      [
-       "get",
-       "valaistu"
-      ],
-      "K"
+      "exponential",
+      1.4
      ],
-     0.25,
-     0.5
+     [
+      "zoom"
+     ],
+     12,
+     0.6,
+     16,
+     1
     ],
-    "icon-anchor": "bottom",
     "icon-allow-overlap": true
    }
   },
