@@ -2,3 +2,5 @@ target
 frontend/generated
 .claude-contained/
 node_modules
+src/main/bundles/
+src/main/frontend/
