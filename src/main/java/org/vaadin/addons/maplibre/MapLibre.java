@@ -31,6 +31,8 @@ import org.vaadin.addons.maplibre.dto.AbstractMapSource;
 import org.vaadin.addons.maplibre.dto.AnimationOptions;
 import org.vaadin.addons.maplibre.dto.FitBoundsOptions;
 import org.vaadin.addons.maplibre.dto.LayerDefinition;
+import org.vaadin.addons.maplibre.dto.LayoutProperties;
+import org.vaadin.addons.maplibre.dto.PaintProperties;
 import org.vaadin.addons.maplibre.dto.LineLayerDefinition;
 import org.vaadin.addons.maplibre.dto.Projection;
 import org.vaadin.addons.maplibre.dto.RasterLayerDefinition;
@@ -477,9 +479,14 @@ public class MapLibre extends AbstractVelocityJsComponent implements HasSize, Ha
                     """, Map.of("id", m.id));
         } else {
             js("""
-                        map.removeLayer('$id');
-                        map.removeSource('$id');
-                    """, Map.of("id", layer.id));
+                        const layerId = $id;
+                        if (map.getLayer(layerId)) {
+                            map.removeLayer(layerId);
+                        }
+                        if (map.getSource(layerId) && !map.getStyle().layers.some(l => l.source === layerId)) {
+                            map.removeSource(layerId);
+                        }
+                    """, Map.of("id", toJson(layer.id)));
         }
         idToLayer.remove(layer.id);
     }
@@ -762,6 +769,67 @@ public class MapLibre extends AbstractVelocityJsComponent implements HasSize, Ha
     public void setLayerZoomRange(String layerId, double minZoom, double maxZoom) {
         js("map.setLayerZoomRange($layerId, $minZoom, $maxZoom);",
                 Map.of("layerId", toJson(layerId), "minZoom", toJson(minZoom), "maxZoom", toJson(maxZoom)));
+    }
+
+    /**
+     * Sets the minimum zoom level of a style layer, keeping its maximum zoom level.
+     *
+     * @param layerId the id of the style layer
+     * @param minZoom the minimum zoom level (inclusive)
+     */
+    public void setLayerMinZoom(String layerId, double minZoom) {
+        js("""
+                const maxZoom = map.getLayer($layerId).maxzoom ?? 24;
+                map.setLayerZoomRange($layerId, $minZoom, maxZoom);
+                """, Map.of("layerId", toJson(layerId), "minZoom", toJson(minZoom)));
+    }
+
+    /**
+     * Sets the maximum zoom level of a style layer, keeping its minimum zoom level.
+     *
+     * @param layerId the id of the style layer
+     * @param maxZoom the maximum zoom level (exclusive)
+     */
+    public void setLayerMaxZoom(String layerId, double maxZoom) {
+        js("""
+                const minZoom = map.getLayer($layerId).minzoom ?? 0;
+                map.setLayerZoomRange($layerId, minZoom, $maxZoom);
+                """, Map.of("layerId", toJson(layerId), "maxZoom", toJson(maxZoom)));
+    }
+
+    /**
+     * Applies every property set in the given DTO as a paint property of a style layer.
+     *
+     * @param layerId the id of the style layer
+     * @param paint   the paint properties
+     */
+    public void setPaint(String layerId, PaintProperties paint) {
+        js("Object.entries($paint).forEach(([k, v]) => map.setPaintProperty($layerId, k, v));",
+                Map.of("layerId", toJson(layerId), "paint", AbstractKebabCasedDto.mapper.writeValueAsString(paint)));
+    }
+
+    /**
+     * Applies every property set in the given DTO as a layout property of a style layer.
+     *
+     * @param layerId the id of the style layer
+     * @param layout  the layout properties
+     */
+    public void setLayout(String layerId, LayoutProperties layout) {
+        js("Object.entries($layout).forEach(([k, v]) => map.setLayoutProperty($layerId, k, v));",
+                Map.of("layerId", toJson(layerId), "layout", AbstractKebabCasedDto.mapper.writeValueAsString(layout)));
+    }
+
+    /**
+     * Gets a handle to a style layer, any layer of the style qualifies including the ones of a
+     * style loaded from a URL. The layer is not checked to exist, operations on a missing layer
+     * fail on the client side.
+     *
+     * @param layerId the id of the style layer
+     * @return the layer handle
+     */
+    public Layer getLayer(String layerId) {
+        Layer layer = idToLayer.get(layerId);
+        return layer != null ? layer : new Layer(layerId, this);
     }
 
     /**

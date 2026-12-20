@@ -5,7 +5,7 @@ import org.vaadin.addons.maplibre.dto.expressions.Expression;
 
 import javax.swing.*;
 
-public class SymbolLayout extends AbstractKebabCasedDto {
+public class SymbolLayout extends AbstractKebabCasedDto implements LayoutProperties {
 
     public enum IconAnchor {
         center, left, right, top, bottom, topLeft, topRight, bottomLeft, bottomRight;

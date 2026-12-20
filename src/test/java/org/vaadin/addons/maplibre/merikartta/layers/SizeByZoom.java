@@ -1,7 +1,6 @@
 package org.vaadin.addons.maplibre.merikartta.layers;
 
 import org.vaadin.addons.maplibre.dto.expressions.Interpolate;
-import org.vaadin.addons.maplibre.dto.expressions.ZoomStep;
 
 /**
  * Size (line width, text size, circle radius, icon scale) that grows exponentially (base 1.4)
@@ -14,7 +13,7 @@ public final class SizeByZoom {
     private SizeByZoom() {
     }
 
-    public static Interpolate of(int zoom0, double size0, int zoom1, double size1) {
-        return Interpolate.exponential(EXPONENT_BASE).zoom(new ZoomStep(zoom0, size0), new ZoomStep(zoom1, size1));
+    public static Interpolate of(double zoom0, double size0, double zoom1, double size1) {
+        return Interpolate.exponential(EXPONENT_BASE).zoomStops(zoom0, size0, zoom1, size1);
     }
 }

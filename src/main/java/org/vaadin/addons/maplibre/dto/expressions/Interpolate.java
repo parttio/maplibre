@@ -67,11 +67,39 @@ public class Interpolate extends AbstractDto implements Expression {
     public Interpolate zoom(ZoomStep... zoom) {
         arguments.add(arr("zoom"));
         for (ZoomStep step : zoom) {
-            arguments.add(step.getZoom());
+            arguments.add(Numbers.tidy(step.getZoomLevel()));
             arguments.add(step.getValue());
         }
         return this;
     }
 
+    /**
+     * Adds the stops of a zoom based interpolation as zoom level and value pairs. Whole number
+     * zoom levels are serialized as integers.
+     * <pre>{@code
+     * Interpolate.exponential(1.4).zoomStops(12, 10, 16, 13.5)
+     * }</pre>
+     *
+     * @param zoomsAndValues zoom, value, zoom, value... The zooms must be numbers (fractions
+     *                       allowed), the values numbers, Strings, Colors or Expressions.
+     * @return this
+     * @throws IllegalArgumentException if the number of arguments is odd or a zoom is not a number
+     */
+    public Interpolate zoomStops(Object... zoomsAndValues) {
+        if (zoomsAndValues.length % 2 != 0) {
+            throw new IllegalArgumentException("Zoom stops must be zoom and value pairs, got "
+                    + zoomsAndValues.length + " arguments");
+        }
+        arguments.add(arr("zoom"));
+        for (int i = 0; i < zoomsAndValues.length; i += 2) {
+            if (!(zoomsAndValues[i] instanceof Number zoom)) {
+                throw new IllegalArgumentException("The zoom level at argument " + i + " must be a number, got "
+                        + zoomsAndValues[i]);
+            }
+            arguments.add(Numbers.tidy(zoom.doubleValue()));
+            arguments.add(zoomsAndValues[i + 1]);
+        }
+        return this;
+    }
 
 }

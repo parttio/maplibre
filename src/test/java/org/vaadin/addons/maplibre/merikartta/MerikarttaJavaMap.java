@@ -27,7 +27,7 @@ class MerikarttaJavaMap extends MapLibre {
         addSource(MeriSource.ID, new MeriSource(dataUrl));
 
         new WaterColoring().applyTo(this);
-        setLayerVisible(MmlBaseMapLayers.SHIPPING_ROUTES, false);
+        getLayer(MmlBaseMapLayers.SHIPPING_ROUTES).setVisible(false);
         new MerikarttaLayers().addTo(this, MmlBaseMapLayers.PLACE_NAMES);
     }
 }

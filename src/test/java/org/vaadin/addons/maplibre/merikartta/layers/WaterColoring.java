@@ -2,10 +2,12 @@ package org.vaadin.addons.maplibre.merikartta.layers;
 
 import in.virit.color.Color;
 import in.virit.color.HexColor;
+import org.vaadin.addons.maplibre.FillPaint;
+import org.vaadin.addons.maplibre.Layer;
+import org.vaadin.addons.maplibre.LinePaint;
 import org.vaadin.addons.maplibre.MapLibre;
-import org.vaadin.addons.maplibre.dto.expressions.Expression;
 import org.vaadin.addons.maplibre.dto.expressions.Interpolate;
-import org.vaadin.addons.maplibre.dto.expressions.ZoomStep;
+import org.vaadin.addons.maplibre.dto.expressions.Expression;
 
 /**
  * Tweaks the water layers of MML's base map to the coloring of the nautical chart: the water is
@@ -18,22 +20,33 @@ public class WaterColoring {
 
     private static final int SHORE_MIN_ZOOM = 10;
 
-    private static final int MAX_ZOOM = 24;
-
     public static Expression waterFill() {
-        return Interpolate.linear().zoom(
-                new ZoomStep(6, HexColor.of("#023E9C")),
-                new ZoomStep(11, HexColor.of("#80FFFE")));
+        return Interpolate.linear().zoomStops(
+                6, HexColor.of("#023E9C"),
+                11, HexColor.of("#80FFFE"));
     }
 
     public static Expression shoreWidth() {
-        return Interpolate.linear().zoom(new ZoomStep(SHORE_MIN_ZOOM, 0.6), new ZoomStep(16, 3.0));
+        return Interpolate.linear().zoomStops(SHORE_MIN_ZOOM, 0.6, 16, 3.0);
+    }
+
+    public static FillPaint waterPaint() {
+        FillPaint paint = new FillPaint();
+        paint.setFillColor(waterFill());
+        return paint;
+    }
+
+    public static LinePaint shorePaint() {
+        LinePaint paint = new LinePaint();
+        paint.setLineColor(SHORE);
+        paint.setLineWidth(shoreWidth());
+        return paint;
     }
 
     public void applyTo(MapLibre map) {
-        map.setPaintProperty(MmlBaseMapLayers.WATER, "fill-color", waterFill());
-        map.setLayerZoomRange(MmlBaseMapLayers.WATER_EDGE, SHORE_MIN_ZOOM, MAX_ZOOM);
-        map.setPaintProperty(MmlBaseMapLayers.WATER_EDGE, "line-color", SHORE);
-        map.setPaintProperty(MmlBaseMapLayers.WATER_EDGE, "line-width", shoreWidth());
+        map.getLayer(MmlBaseMapLayers.WATER).setPaint(waterPaint());
+        Layer shore = map.getLayer(MmlBaseMapLayers.WATER_EDGE);
+        shore.setPaint(shorePaint());
+        shore.setMinZoom(SHORE_MIN_ZOOM);
     }
 }

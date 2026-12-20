@@ -7,7 +7,7 @@ import org.vaadin.addons.maplibre.dto.expressions.Expression;
  * serialized to the kebab-cased form MapLibre expects (e.g. {@code rasterOpacity}
  * becomes {@code raster-opacity}).
  */
-public class RasterPaint extends AbstractKebabCasedDto {
+public class RasterPaint extends AbstractKebabCasedDto implements PaintProperties {
 
     private Object rasterOpacity;
     private Double rasterHueRotate;

@@ -37,7 +37,7 @@ public class Step extends FunctionExpression {
      * @return this
      */
     public Step from(double threshold, Object output) {
-        addArgument(threshold == Math.rint(threshold) ? (Object) (long) threshold : (Object) threshold);
+        addArgument(Numbers.tidy(threshold));
         addArgument(output);
         return this;
     }
