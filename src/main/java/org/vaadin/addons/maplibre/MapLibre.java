@@ -26,6 +26,7 @@ import com.vaadin.flow.function.SerializableConsumer;
 import tools.jackson.databind.json.JsonMapper;
 import java.util.LinkedHashMap;
 import org.vaadin.addons.maplibre.dto.AbstractKebabCasedDto;
+import org.vaadin.addons.maplibre.dto.ColorModule;
 import org.vaadin.addons.maplibre.dto.AbstractMapSource;
 import org.vaadin.addons.maplibre.dto.AnimationOptions;
 import org.vaadin.addons.maplibre.dto.FitBoundsOptions;
@@ -344,12 +345,25 @@ public class MapLibre extends AbstractVelocityJsComponent implements HasSize, Ha
      * @return Layer handle (e.g. to remove the layer)
      */
     public SourceLayer addSourceLayer(LayerDefinition layerDefinition) {
+        return addSourceLayer(layerDefinition, null);
+    }
+
+    /**
+     * Adds a new layer only on the client side, below an existing layer. Handy for inserting
+     * layers into a style loaded from a URL, e.g. under the labels of the base map.
+     *
+     * @param layerDefinition the layer definition
+     * @param beforeLayerId   the id of the existing layer that the new layer is placed below;
+     *                        if {@code null}, the layer is added on top of all layers
+     * @return Layer handle (e.g. to remove the layer)
+     */
+    public SourceLayer addSourceLayer(LayerDefinition layerDefinition, String beforeLayerId) {
         if(layerDefinition.getId() == null) {
             layerDefinition.setId(UUID.randomUUID().toString());
         }
         js("""
-            map.addLayer($layerDefinition);
-        """, Map.of("layerDefinition", layerDefinition));
+            map.addLayer($layerDefinition, $beforeId);
+        """, Map.of("layerDefinition", layerDefinition, "beforeId", toJson(beforeLayerId)));
         return new SourceLayer(layerDefinition.getId(), this);
     }
 
@@ -706,7 +720,7 @@ public class MapLibre extends AbstractVelocityJsComponent implements HasSize, Ha
             };
             """;
 
-    private static final JsonMapper JSON = JsonMapper.builder().build();
+    private static final JsonMapper JSON = JsonMapper.builder().addModule(new ColorModule()).build();
 
     private static String toJson(Object value) {
         return JSON.writeValueAsString(value);
@@ -734,6 +748,20 @@ public class MapLibre extends AbstractVelocityJsComponent implements HasSize, Ha
     public void setPaintProperty(String layerId, String name, Object value) {
         js("map.setPaintProperty($layerId, $name, $value);",
                 Map.of("layerId", toJson(layerId), "name", toJson(name), "value", toJson(value)));
+    }
+
+    /**
+     * Sets the zoom range in which a style layer is shown, see the {@code minzoom} and
+     * {@code maxzoom} properties of the style layers. Handy to modify layers of a base style
+     * loaded from a URL.
+     *
+     * @param layerId the id of the style layer
+     * @param minZoom the minimum zoom level (inclusive)
+     * @param maxZoom the maximum zoom level (exclusive); use 24 for no limit
+     */
+    public void setLayerZoomRange(String layerId, double minZoom, double maxZoom) {
+        js("map.setLayerZoomRange($layerId, $minZoom, $maxZoom);",
+                Map.of("layerId", toJson(layerId), "minZoom", toJson(minZoom), "maxZoom", toJson(maxZoom)));
     }
 
     /**

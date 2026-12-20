@@ -1,0 +1,33 @@
+package org.vaadin.addons.maplibre.merikartta;
+
+import org.vaadin.addons.maplibre.MapLibre;
+import org.vaadin.addons.maplibre.merikartta.layers.MerikarttaLayers;
+import org.vaadin.addons.maplibre.merikartta.layers.MeriSource;
+import org.vaadin.addons.maplibre.merikartta.layers.MeriSprite;
+import org.vaadin.addons.maplibre.merikartta.layers.MmlBaseMapLayers;
+import org.vaadin.addons.maplibre.merikartta.layers.WaterColoring;
+
+/**
+ * The nautical chart map built with the typed Java API: MML's background map style loaded from
+ * a URL, with the nautical layers ({@link MerikarttaLayers}) inserted below its place name
+ * labels. Initially showing the Turku archipelago.
+ *
+ * @see MerikarttaMap the same map from a style JSON
+ */
+class MerikarttaJavaMap extends MapLibre {
+
+    MerikarttaJavaMap(String baseStyleUrl, String dataUrl) {
+        super(baseStyleUrl);
+        setCenter(22.2462, 60.1755);
+        setZoomLevel(12);
+        addCustomAttribution("Maanmittauslaitos (CC BY 4.0)");
+
+        addSprite(MeriSprite.MERI, MeriSprite.meriUrl(dataUrl));
+        addSprite(MeriSprite.TOPO, MeriSprite.TOPO_URL);
+        addSource(MeriSource.ID, new MeriSource(dataUrl));
+
+        new WaterColoring().applyTo(this);
+        setLayerVisible(MmlBaseMapLayers.SHIPPING_ROUTES, false);
+        new MerikarttaLayers().addTo(this, MmlBaseMapLayers.PLACE_NAMES);
+    }
+}

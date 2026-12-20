@@ -17,7 +17,7 @@ public class SymbolLayout extends AbstractKebabCasedDto {
         }
     }
 
-    private String textField;
+    private Object textField;
     private String[] textFont;
     private TextRotationAlignment textRotationAlignment;
     private TextTransform textTransform;
@@ -25,12 +25,15 @@ public class SymbolLayout extends AbstractKebabCasedDto {
     private Integer textRotate;
     private Boolean textAllowOverlap;
     private SymbolPlacement symbolPlacement;
-    private String iconImage;
+    private Object iconImage;
     private Object iconSize;
     private Object iconRotate;
     private IconAnchor iconAnchor;
     private TextRotationAlignment iconRotationAlignment;
     private Boolean iconAllowOverlap;
+    private Double symbolSpacing;
+    private double[] textOffset;
+    private Boolean textKeepUpright;
 
     public TextRotationAlignment getIconRotationAlignment() {
         return iconRotationAlignment;
@@ -72,12 +75,63 @@ public class SymbolLayout extends AbstractKebabCasedDto {
         this.iconAnchor = iconAnchor;
     }
 
-    public String getTextField() {
+    /**
+     * @return the text field, a String or an {@link Expression}
+     */
+    public Object getTextField() {
         return textField;
     }
 
     public void setTextField(String textField) {
         this.textField = textField;
+    }
+
+    /**
+     * Sets the text of the labels as an expression, e.g. a {@code Concat} of feature properties.
+     *
+     * @param textField the expression
+     */
+    public void setTextField(Expression textField) {
+        this.textField = textField;
+    }
+
+    public Double getSymbolSpacing() {
+        return symbolSpacing;
+    }
+
+    /**
+     * @param symbolSpacing the distance in pixels between repeated symbols (labels) along a line
+     *                      ({@code symbol-spacing})
+     */
+    public void setSymbolSpacing(double symbolSpacing) {
+        this.symbolSpacing = symbolSpacing;
+    }
+
+    public double[] getTextOffset() {
+        return textOffset;
+    }
+
+    /**
+     * Offsets the text from its anchor ({@code text-offset}). For labels along a line the y offset
+     * moves the label to the side of the line.
+     *
+     * @param x offset to the right, in ems
+     * @param y offset downwards, in ems
+     */
+    public void setTextOffset(double x, double y) {
+        this.textOffset = new double[]{x, y};
+    }
+
+    public Boolean getTextKeepUpright() {
+        return textKeepUpright;
+    }
+
+    /**
+     * @param textKeepUpright whether line labels are flipped to keep the text upright
+     *                        ({@code text-keep-upright})
+     */
+    public void setTextKeepUpright(Boolean textKeepUpright) {
+        this.textKeepUpright = textKeepUpright;
     }
 
     public String[] getTextFont() {
@@ -128,11 +182,23 @@ public class SymbolLayout extends AbstractKebabCasedDto {
         this.symbolPlacement = symbolPlacement;
     }
 
-    public String getIconImage() {
+    /**
+     * @return the icon image, a String or an {@link Expression}
+     */
+    public Object getIconImage() {
         return iconImage;
     }
 
     public void setIconImage(String iconImage) {
+        this.iconImage = iconImage;
+    }
+
+    /**
+     * Selects the icon with an expression, e.g. a {@code CaseExpression} based on a feature property.
+     *
+     * @param iconImage the expression, evaluating to an image name
+     */
+    public void setIconImage(Expression iconImage) {
         this.iconImage = iconImage;
     }
 

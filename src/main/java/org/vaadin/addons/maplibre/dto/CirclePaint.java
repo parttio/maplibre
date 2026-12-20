@@ -1,5 +1,6 @@
 package org.vaadin.addons.maplibre.dto;
 
+import in.virit.color.Color;
 import org.vaadin.addons.maplibre.dto.expressions.CaseExpression;
 import org.vaadin.addons.maplibre.dto.expressions.Expression;
 
@@ -22,6 +23,23 @@ public class CirclePaint extends AbstractKebabCasedDto {
         this.circleColor = circleColor;
     }
 
+    public void setCircleColor(Color circleColor) {
+        this.circleColor = circleColor;
+    }
+
+    /**
+     * Sets the color as an expression, e.g. a {@code CaseExpression} based on a feature property.
+     *
+     * @param circleColor the expression
+     */
+    public void setCircleColor(Expression circleColor) {
+        this.circleColor = circleColor;
+    }
+
+    public void setCircleStrokeColor(Color circleStrokeColor) {
+        this.circleStrokeColor = circleStrokeColor.toString();
+    }
+
     public String getCircleStrokeColor() {
         return circleStrokeColor;
     }
@@ -32,6 +50,10 @@ public class CirclePaint extends AbstractKebabCasedDto {
 
     public Object getCircleRadius() {
         return circleRadius;
+    }
+
+    public void setCircleRadius(Integer circleRadius) {
+        this.circleRadius = circleRadius;
     }
 
     public void setCircleRadius(Double circleRadius) {

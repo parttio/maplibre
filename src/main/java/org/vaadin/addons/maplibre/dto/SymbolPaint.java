@@ -1,5 +1,7 @@
 package org.vaadin.addons.maplibre.dto;
 
+import in.virit.color.Color;
+
 public class SymbolPaint extends AbstractKebabCasedDto {
     private String textColor;
     private String textHaloColor;
@@ -11,6 +13,14 @@ public class SymbolPaint extends AbstractKebabCasedDto {
 
     public void setTextColor(String textColor) {
         this.textColor = textColor;
+    }
+
+    public void setTextColor(Color textColor) {
+        this.textColor = textColor.toString();
+    }
+
+    public void setTextHaloColor(Color textHaloColor) {
+        this.textHaloColor = textHaloColor.toString();
     }
 
     public String getTextHaloColor() {
