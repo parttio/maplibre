@@ -15,28 +15,42 @@ import java.nio.charset.StandardCharsets;
  * (re-export it after style changes there). The environment specific parts are placeholders:
  * {@code {MML_API_KEY}} and {@code {MERI_DATA_URL}}, the base URL that serves
  * {@code meri.pmtiles} and {@code sprite/merisprite*}.
+ * <p>
+ * Without an API key the MML base map is loaded through a caching proxy that adds the key on
+ * the server (mtkgeo {@code mml-proxy}, e.g. {@code https://mml.paik.at}).
  */
 public final class MerikarttaStyle {
 
     private MerikarttaStyle() {
     }
 
+    static final String MML_URL = "https://avoin-karttakuva.maanmittauslaitos.fi";
+
     /**
-     * @param mmlApiKey   API key for MML's open map services
-     * @param meriDataUrl base URL of the nautical data, e.g. {@code http://localhost:8090/tiles/}
+     * @param mmlApiKey   API key for MML's open map services, or blank to use the proxy
+     * @param mmlProxyUrl MML proxy base URL used when no API key is given,
+     *                    e.g. {@code https://mml.paik.at}
+     * @param meriDataUrl base URL of the nautical data, e.g. {@code https://md.paik.at/tiles/}
      * @return the style JSON
      */
-    public static String json(String mmlApiKey, String meriDataUrl) {
-        if (mmlApiKey == null || mmlApiKey.isBlank()) {
-            throw new IllegalArgumentException("MML API key missing (property mml.api-key or env MML_API_KEY)");
-        }
+    public static String json(String mmlApiKey, String mmlProxyUrl, String meriDataUrl) {
         String base = meriDataUrl.endsWith("/") ? meriDataUrl : meriDataUrl + "/";
+        String style;
         try (InputStream in = MerikarttaStyle.class.getResourceAsStream("merikartta-style.json")) {
-            return new String(in.readAllBytes(), StandardCharsets.UTF_8)
-                    .replace("{MML_API_KEY}", mmlApiKey)
-                    .replace("{MERI_DATA_URL}", base);
+            style = new String(in.readAllBytes(), StandardCharsets.UTF_8).replace("{MERI_DATA_URL}", base);
         } catch (IOException e) {
             throw new UncheckedIOException(e);
         }
+        if (mmlApiKey != null && !mmlApiKey.isBlank()) {
+            return style.replace("{MML_API_KEY}", mmlApiKey);
+        }
+        if (mmlProxyUrl == null || mmlProxyUrl.isBlank()) {
+            throw new IllegalArgumentException("Neither MML API key nor MML proxy URL given");
+        }
+        String proxy = mmlProxyUrl.endsWith("/") ? mmlProxyUrl.substring(0, mmlProxyUrl.length() - 1) : mmlProxyUrl;
+        return style.replace("?api-key={MML_API_KEY}&", "?")
+                .replace("?api-key={MML_API_KEY}", "")
+                .replace("&api-key={MML_API_KEY}", "")
+                .replace(MML_URL, proxy);
     }
 }
