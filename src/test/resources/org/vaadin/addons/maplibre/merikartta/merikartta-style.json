@@ -8723,6 +8723,44 @@
    }
   },
   {
+   "id": "nopeusrajoitus",
+   "type": "fill",
+   "source": "meri",
+   "source-layer": "nopeusrajoitus",
+   "minzoom": 9,
+   "paint": {
+    "fill-color": "rgba(150, 90, 200, 0.10)"
+   }
+  },
+  {
+   "id": "nopeusrajoitus-reuna",
+   "type": "line",
+   "source": "meri",
+   "source-layer": "nopeusrajoitus",
+   "minzoom": 10,
+   "paint": {
+    "line-color": "rgba(130, 70, 180, 0.55)",
+    "line-width": [
+     "interpolate",
+     [
+      "exponential",
+      1.4
+     ],
+     [
+      "zoom"
+     ],
+     10,
+     0.6,
+     16,
+     1.5
+    ],
+    "line-dasharray": [
+     4,
+     3
+    ]
+   }
+  },
+  {
    "id": "syvyyskayra",
    "type": "line",
    "source": "meri",
@@ -9027,6 +9065,88 @@
     "text-color": "rgba(100, 100, 200, 1)",
     "text-halo-color": "rgba(255, 255, 255, 0.43)",
     "text-halo-width": 2
+   }
+  },
+  {
+   "id": "nopeusrajoitus-nimio",
+   "type": "symbol",
+   "source": "meri",
+   "source-layer": "nopeusrajoitus",
+   "minzoom": 12,
+   "filter": [
+    "has",
+    "nopeus"
+   ],
+   "layout": {
+    "text-field": [
+     "step",
+     [
+      "zoom"
+     ],
+     [
+      "concat",
+      [
+       "to-string",
+       [
+        "get",
+        "nopeus"
+       ]
+      ],
+      " km/h"
+     ],
+     14,
+     [
+      "case",
+      [
+       "get",
+       "aallokkokielto"
+      ],
+      [
+       "concat",
+       [
+        "to-string",
+        [
+         "get",
+         "nopeus"
+        ]
+       ],
+       " km/h\naallokkokielto"
+      ],
+      [
+       "concat",
+       [
+        "to-string",
+        [
+         "get",
+         "nopeus"
+        ]
+       ],
+       " km/h"
+      ]
+     ]
+    ],
+    "text-font": [
+     "Liberation Sans NLSFI"
+    ],
+    "text-size": [
+     "interpolate",
+     [
+      "exponential",
+      1.4
+     ],
+     [
+      "zoom"
+     ],
+     12,
+     10,
+     16,
+     13
+    ]
+   },
+   "paint": {
+    "text-color": "rgb(120, 60, 170)",
+    "text-halo-color": "rgba(255, 255, 255, 0.85)",
+    "text-halo-width": 1.5
    }
   },
   {
