@@ -6,11 +6,13 @@ import org.vaadin.addons.maplibre.merikartta.layers.MeriSource;
 import org.vaadin.addons.maplibre.merikartta.layers.MeriSprite;
 import org.vaadin.addons.maplibre.merikartta.layers.MmlBaseMapLayers;
 import org.vaadin.addons.maplibre.merikartta.layers.WaterColoring;
+import org.vaadin.addons.maplibre.merikartta.terrain.TerrainStyle;
 
 /**
  * The nautical chart map built with the typed Java API: MML's background map style loaded from
  * a URL, with the nautical layers ({@link MerikarttaLayers}) inserted below its place name
- * labels. Initially showing the Turku archipelago.
+ * labels, and the terrain style ({@link TerrainStyle}) for the close zoom levels. Initially showing
+ * the Turku archipelago.
  *
  * @see MerikarttaMap the same map from a style JSON
  */
@@ -27,7 +29,8 @@ class MerikarttaJavaMap extends MapLibre {
         addSource(MeriSource.ID, new MeriSource(dataUrl));
 
         new WaterColoring().applyTo(this);
-        getLayer(MmlBaseMapLayers.SHIPPING_ROUTES).setVisible(false);
+        getLayer(MmlBaseMapLayers.SHIPPING_ROUTES).remove();
         new MerikarttaLayers().addTo(this, MmlBaseMapLayers.PLACE_NAMES);
+        new TerrainStyle().applyTo(this);
     }
 }

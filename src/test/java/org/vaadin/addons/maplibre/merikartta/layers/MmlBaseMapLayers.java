@@ -11,6 +11,12 @@ public final class MmlBaseMapLayers {
     /** Fill of lakes and the sea. */
     public static final String WATER = "vesisto_alue";
 
+    /** The background fill of the map. */
+    public static final String BACKGROUND = "background";
+
+    /** Narrow streams. */
+    public static final String WATER_STREAMS = "vesisto_viiva";
+
     /** Shoreline. */
     public static final String WATER_EDGE = "vesisto_alue_reuna";
 

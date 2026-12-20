@@ -6,8 +6,8 @@ import org.springframework.beans.factory.annotation.Value;
 
 /**
  * The mtkgeo nautical chart (merikartta) built with the typed Java API of the add-on instead of
- * a style JSON: the layers are descriptive classes in {@code merikartta.layers}. The terrain
- * style of the {@link MerikarttaView} is not included. Uses the same configuration properties
+ * a style JSON: the layers are descriptive classes in {@code merikartta.layers} and the terrain
+ * style in {@code merikartta.terrain}. Uses the same configuration properties
  * as {@link MerikarttaView}.
  */
 @Route("merikartta-java")

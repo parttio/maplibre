@@ -8,8 +8,10 @@ import org.vaadin.addons.maplibre.FillPaint;
  */
 public class Vaylaalue extends MeriSourceFillLayer {
 
+    public static final String ID = "vaylaalue";
+
     public Vaylaalue() {
-        super("vaylaalue", "vaylaalue", 9);
+        super(ID, "vaylaalue", 9);
         setPaint(new FillPaint(new RgbColor(117, 255, 57, 0.2)));
     }
 }

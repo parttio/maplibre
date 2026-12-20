@@ -1,9 +1,9 @@
 package org.vaadin.addons.maplibre.dto;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.annotation.JsonValue;
 import org.vaadin.addons.maplibre.dto.expressions.Expression;
-
-import javax.swing.*;
 
 public class SymbolLayout extends AbstractKebabCasedDto implements LayoutProperties {
 
@@ -22,7 +22,9 @@ public class SymbolLayout extends AbstractKebabCasedDto implements LayoutPropert
     private TextRotationAlignment textRotationAlignment;
     private TextTransform textTransform;
     private Object textSize;
-    private Integer textRotate;
+    @JsonProperty("text-rotate")
+    private Object textRotate;
+    private Double textMaxAngle;
     private Boolean textAllowOverlap;
     private SymbolPlacement symbolPlacement;
     private Object iconImage;
@@ -202,12 +204,39 @@ public class SymbolLayout extends AbstractKebabCasedDto implements LayoutPropert
         this.iconImage = iconImage;
     }
 
+    /**
+     * @return the rotation if it is a plain number, otherwise (an expression or not set) {@code null}
+     */
+    @JsonIgnore
     public Integer getTextRotate() {
-        return textRotate;
+        return textRotate instanceof Number n ? n.intValue() : null;
     }
 
-    public void setTextRotate(Integer textRotate) {
+    /**
+     * @param textRotate the rotation of the text clockwise, in degrees ({@code text-rotate})
+     */
+    public void setTextRotate(Number textRotate) {
         this.textRotate = textRotate;
+    }
+
+    /**
+     * @param textRotate an expression evaluating to the rotation of the text clockwise, in
+     *                   degrees, e.g. based on a feature property ({@code text-rotate})
+     */
+    public void setTextRotate(Expression textRotate) {
+        this.textRotate = textRotate;
+    }
+
+    public Double getTextMaxAngle() {
+        return textMaxAngle;
+    }
+
+    /**
+     * @param textMaxAngle the maximum angle change in degrees between adjacent characters of a
+     *                     label along a line ({@code text-max-angle})
+     */
+    public void setTextMaxAngle(double textMaxAngle) {
+        this.textMaxAngle = textMaxAngle;
     }
 
     public Boolean getIconAllowOverlap() {

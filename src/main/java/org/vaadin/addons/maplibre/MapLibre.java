@@ -587,7 +587,8 @@ public class MapLibre extends AbstractVelocityJsComponent implements HasSize, Ha
 
     /**
      * Executes given JS in the context of the map component,
-     * either right away, or right after initial loading is done.
+     * either right away, or right after initial loading is done. The result of the script is
+     * returned also in the latter case, as a promise.
      *
      * @param js the JS to execute, map and component variables are initialized automatically.
      * @return
@@ -601,7 +602,7 @@ public class MapLibre extends AbstractVelocityJsComponent implements HasSize, Ha
                         %s
                     };
                     if(!this.styleloaded) {
-                        map.on('load', action);
+                        return new Promise(resolve => map.on('load', () => resolve(action())));
                     } else {
                         return action();
                     }
@@ -863,7 +864,7 @@ public class MapLibre extends AbstractVelocityJsComponent implements HasSize, Ha
      * point, without a tolerance.
      *
      * @param coordinate the coordinate (lng, lat)
-     * @param callback   called with the features; an empty list if the style is not loaded yet
+     * @param callback   called with the features, once the style is loaded
      * @see RenderedFeature
      */
     public void queryRenderedFeatures(Coordinate coordinate, SerializableConsumer<List<RenderedFeature>> callback) {
@@ -876,7 +877,7 @@ public class MapLibre extends AbstractVelocityJsComponent implements HasSize, Ha
      * @param coordinate  the coordinate (lng, lat)
      * @param pixelRadius 0 to query exactly the point, otherwise a box of +-pixelRadius pixels
      *                    around the point
-     * @param callback    called with the features; an empty list if the style is not loaded yet
+     * @param callback    called with the features, once the style is loaded
      * @param layerIds    optional ids of style layers to limit the query to (layers not in the
      *                    style are ignored)
      * @see RenderedFeature
@@ -902,6 +903,34 @@ public class MapLibre extends AbstractVelocityJsComponent implements HasSize, Ha
                 const geom = r > 0 ? [[p.x - r, p.y - r], [p.x + r, p.y + r]] : p;
                 return JSON.stringify(collectFeatures(map.queryRenderedFeatures(geom, options), 100));
                 """, vars).then(String.class, json -> callback.accept(RenderedFeature.parseList(json)));
+    }
+
+    /**
+     * Reads the layers of the style of the map, from the bottom up, once the style is loaded.
+     * Includes the layers of a style loaded from a URL and the layers added with the Java API
+     * before this call. Handy for modifying a base style based on what it contains, e.g. to find
+     * the layer to insert new layers below.
+     *
+     * @return the layers in drawing order
+     */
+    public CompletableFuture<List<StyleLayerInfo>> getStyleLayers() {
+        var res = new CompletableFuture<List<StyleLayerInfo>>();
+        js("""
+                return JSON.stringify(map.getStyle().layers.map(l => ({
+                    id: l.id, type: l.type, source: l.source, sourceLayer: l['source-layer'],
+                    minzoom: l.minzoom, maxzoom: l.maxzoom, paint: l.paint, layout: l.layout
+                })));
+                """).then(String.class, json -> res.complete(StyleLayerInfo.parseList(json)));
+        return res;
+    }
+
+    /**
+     * Reads the layers of the style of the map, see {@link #getStyleLayers()}.
+     *
+     * @param callback called with the layers in drawing order, once the style is loaded
+     */
+    public void getStyleLayers(SerializableConsumer<List<StyleLayerInfo>> callback) {
+        getStyleLayers().thenAccept(callback);
     }
 
     public void fitBounds(Geometry geometry) {
