@@ -12,6 +12,8 @@ import com.vaadin.flow.component.icon.VaadinIcon;
 import com.vaadin.flow.component.orderedlayout.VerticalLayout;
 import com.vaadin.flow.router.Route;
 import org.springframework.beans.factory.annotation.Value;
+import org.vaadin.addons.maplibre.MapLibre;
+import org.vaadin.addons.maplibre.RenderedFeature;
 import org.vaadin.firitin.components.popover.PopoverButton;
 
 import java.io.ByteArrayInputStream;
@@ -55,13 +57,13 @@ public class MerikarttaView extends VerticalLayout {
             return;
         }
         String style = MerikarttaStyle.json(mmlApiKey, dataUrl);
-        MerikarttaMap map = new MerikarttaMap(new ByteArrayInputStream(style.getBytes(StandardCharsets.UTF_8)));
+        MapLibre map = new MapLibre(new ByteArrayInputStream(style.getBytes(StandardCharsets.UTF_8)));
         map.setCenter(22.2462, 60.1755);
         map.setZoomLevel(12);
         map.setSizeFull();
 
         Checkbox speedLimits = new Checkbox("Nopeusrajoitusalueet", true);
-        speedLimits.addValueChangeListener(e -> map.setLayersVisible("nopeusrajoitus", e.getValue()));
+        speedLimits.addValueChangeListener(e -> map.setLayersVisibleByPrefix("nopeusrajoitus", e.getValue()));
         inspector.addValueChangeListener(e -> {
             if (!e.getValue()) {
                 inspectorDialog.close();
@@ -94,7 +96,7 @@ public class MerikarttaView extends VerticalLayout {
 
         map.addMapClickListener(e -> {
             if (inspector.getValue()) {
-                map.queryRenderedFeatures(e.getCoordinate().x, e.getCoordinate().y, 8, this::showFeatures);
+                map.queryRenderedFeatures(e.getCoordinate(), 6, this::showFeatures);
             }
         });
 
@@ -104,22 +106,22 @@ public class MerikarttaView extends VerticalLayout {
         addAndExpand(mapContainer);
     }
 
-    private void showFeatures(List<MerikarttaMap.RenderedFeature> features) {
+    private void showFeatures(List<RenderedFeature> features) {
         inspectorDialog.removeAll();
         inspectorDialog.setHeaderTitle(features.isEmpty() ? "Ei kohteita" : "Kohteet (" + features.size() + ")");
         boolean first = true;
-        for (MerikarttaMap.RenderedFeature f : features) {
+        for (RenderedFeature f : features) {
             DescriptionList properties = new DescriptionList();
             f.properties().forEach((key, value) -> {
                 if (!IGNORED_PROPERTIES.contains(key)) {
-                    DescriptionList.Description description = new DescriptionList.Description(value);
+                    DescriptionList.Description description = new DescriptionList.Description(String.valueOf(value));
                     description.getStyle().setMargin("0");
                     properties.add(new DescriptionList.Term(key), description);
                 }
             });
             properties.getStyle().set("display", "grid").set("grid-template-columns", "max-content 1fr")
                     .set("column-gap", "1em").set("margin", "0").set("font-size", "var(--lumo-font-size-s)");
-            Details details = new Details(f.layer() + " · " + f.source() + "/" + f.sourceLayer(), properties);
+            Details details = new Details(f.layerId() + " · " + f.source() + "/" + f.sourceLayer(), properties);
             details.setOpened(first);
             first = false;
             inspectorDialog.add(details);

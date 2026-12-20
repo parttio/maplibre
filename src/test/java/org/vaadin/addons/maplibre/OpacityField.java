@@ -2,8 +2,6 @@ package org.vaadin.addons.maplibre;
 
 import com.vaadin.flow.component.textfield.NumberField;
 
-import java.util.Map;
-
 /**
  * A small reusable field that adjusts the {@code raster-opacity} paint property
  * of a raster layer live via the MapLibre GL JS API.
@@ -19,8 +17,7 @@ public class OpacityField extends NumberField {
         setWidth("16em");
         addValueChangeListener(e -> {
             double value = e.getValue() == null ? 0 : e.getValue();
-            map.js("map.setPaintProperty('$layer', 'raster-opacity', $value);",
-                    Map.of("layer", layerId, "value", String.valueOf(value)));
+            map.setPaintProperty(layerId, "raster-opacity", value);
         });
     }
 }

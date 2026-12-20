@@ -1,6 +1,5 @@
 package org.vaadin.addons.maplibre;
 
-import com.vaadin.flow.component.ClientCallable;
 import com.vaadin.flow.component.html.H3;
 import com.vaadin.flow.component.html.Pre;
 import com.vaadin.flow.component.notification.Notification;
@@ -26,7 +25,6 @@ import java.net.URISyntaxException;
 import java.nio.charset.Charset;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Map;
 
 @Route
 public class FinnishOpenDataExample extends VerticalLayout {
@@ -40,10 +38,8 @@ public class FinnishOpenDataExample extends VerticalLayout {
 
         public FinnishPropertyAreaMap() throws IOException, URISyntaxException {
 
-            // use OSM tiles via maptiler.com as base layer
-            super(new URI("https://api.maptiler.com/maps/streets/style.json?key=G5n7stvZjomhyaVYP0qU"));
-            // This could be used as well:
-            //https://avoin-karttakuva.maanmittauslaitos.fi/vectortiles/stylejson/v20/hobby.json?api-key=95065def-f53b-44d6-b429-769c3d504e13
+            // MML's vector background map as base layer (the old maptiler.com key no longer works)
+            super(new URI("https://avoin-karttakuva.maanmittauslaitos.fi/vectortiles/stylejson/v20/hobby.json?api-key=95065def-f53b-44d6-b429-769c3d504e13"));
 
             setCenter(22.2462, 60.1755);
             setZoomLevel(15);
@@ -56,24 +52,21 @@ public class FinnishOpenDataExample extends VerticalLayout {
             addLineLayer("rajat", "kiinteisto-avoin", "KiinteistorajanSijaintitiedot", new LinePaint(new RgbColor(255,0,0,1), 2.0), null);
             addFillLayer("alueet", "kiinteisto-avoin", "PalstanSijaintitiedot", new FillPaint(new RgbColor(255,0,0,0.015), null), null);
 
-            // Add a client side click listener to the map, to get the property id
-            // from the base layer and pass that to server side method
-            js("""
-                map.on('click', (e) => {
-                        const features = map.queryRenderedFeatures(e.point);
-                        features.forEach(f => {
-                            if(f.properties['kiinteistotunnus']) {
-                                component.${server}.handleData(f.properties['kiinteistotunnus']);
-                            }
-                        });
-                    });
-                """, Map.of("server", "$server"));
+            // Ask for the rendered features under the click and look for the property id
+            // from the base layer
+            addMapClickListener(e -> {
+                for (RenderedFeature f : e.getRenderedFeatures()) {
+                    Object id = f.properties().get("kiinteistotunnus");
+                    if (id != null) {
+                        handleData(String.valueOf(id));
+                        break; // boundary and area features carry the same id
+                    }
+                }
+            }, true);
 
         }
 
-        // Client side calls this when clicked on the map and
-        // a property id is found
-        @ClientCallable
+        // Called when clicked on the map and a property id is found
         public void handleData(String propertyId) {
             // Remove already highlighted layers
             highlightedLayers.forEach(layer -> layer.remove());
@@ -111,10 +104,10 @@ public class FinnishOpenDataExample extends VerticalLayout {
         
         This example and consume some open data by Finland.
         Initially we render the [Finnish property boundaries as vector tiles](https://www.maanmittauslaitos.fi/karttakuvapalvelu/tekninen-kuvaus-vektoritiilet) if zoomed close enough.
-        The clicked feature is inspected to find the property id
-        using a custom JS snippet.
+        The features under the clicked point are fetched with
+        `addMapClickListener(listener, true)` and inspected to find the property id.
         
-        The ID is then pushed to the server that makes a REST call
+        The ID is then used on the server to make a REST call
         to get full details and highlights the property with a layer with red color.
         
         """));

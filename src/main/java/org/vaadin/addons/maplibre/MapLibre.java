@@ -22,6 +22,9 @@ import org.locationtech.jts.geom.Point;
 import org.locationtech.jts.geom.Polygon;
 import org.locationtech.jts.geom.PrecisionModel;
 import org.locationtech.jts.io.geojson.GeoJsonWriter;
+import com.vaadin.flow.function.SerializableConsumer;
+import tools.jackson.databind.json.JsonMapper;
+import java.util.LinkedHashMap;
 import org.vaadin.addons.maplibre.dto.AbstractKebabCasedDto;
 import org.vaadin.addons.maplibre.dto.AbstractMapSource;
 import org.vaadin.addons.maplibre.dto.AnimationOptions;
@@ -59,7 +62,7 @@ public class MapLibre extends AbstractVelocityJsComponent implements HasSize, Ha
     /**
      * The MapLibre GL JS version loaded by default from unpkg.com.
      */
-    public static final String MAPLIBRE_VERSION = "6.16.0";
+    public static final String MAPLIBRE_VERSION = "6.23.0";
 
     /**
      * The PMTiles JS library version, loaded lazily from unpkg.com the first time
@@ -617,7 +620,24 @@ public class MapLibre extends AbstractVelocityJsComponent implements HasSize, Ha
         idToLayer.put(id, layer);
     }
 
+    /**
+     * Adds a listener for map clicks. Rendered features are not included in the event.
+     *
+     * @param listener the listener
+     */
     public void addMapClickListener(MapClickListener listener) {
+        addMapClickListener(listener, false);
+    }
+
+    /**
+     * Adds a listener for map clicks.
+     *
+     * @param listener                the listener
+     * @param includeRenderedFeatures if true, the rendered features under the click point are
+     *                                sent with the event, see {@link MapClickEvent#getRenderedFeatures()}.
+     *                                Features are sent for all listeners as soon as any listener asks for them.
+     */
+    public void addMapClickListener(MapClickListener listener, boolean includeRenderedFeatures) {
         if (mapClickListeners == null) {
             mapClickListeners = new ArrayList<>();
 
@@ -630,10 +650,14 @@ public class MapLibre extends AbstractVelocityJsComponent implements HasSize, Ha
                         }
                         evt.lngLat = JSON.stringify(e.lngLat);
                         evt.point = JSON.stringify(e.point);
+                        if (component.includeFeatures) {
+                            %s
+                            evt.features = JSON.stringify(collectFeatures(features, 25));
+                        }
                         component.dispatchEvent(evt);
                     });
                                 
-                    """);
+                    """.formatted(COLLECT_FEATURES_JS));
 
             getElement().addEventListener("map-click", domEvent -> {
                         MapClickEvent mapClickEvent = new MapClickEvent(domEvent);
@@ -642,10 +666,146 @@ public class MapLibre extends AbstractVelocityJsComponent implements HasSize, Ha
                         }
                     }).addEventData("event.lngLat")
                     .addEventData("event.point")
-                    .addEventData("event.featureId");
+                    .addEventData("event.featureId")
+                    .addEventData("event.features");
 
         }
         mapClickListeners.add(listener);
+        if (includeRenderedFeatures && !clickFeaturesRequested) {
+            clickFeaturesRequested = true;
+            js("component.includeFeatures = true;");
+        }
+    }
+
+    private boolean clickFeaturesRequested;
+
+    /**
+     * JS helper defining {@code collectFeatures(features, max)}: converts MapLibre rendered
+     * features to plain objects, de-duplicating by layer and properties. Contains no Velocity
+     * special characters.
+     */
+    private static final String COLLECT_FEATURES_JS = """
+            const collectFeatures = (feats, max) => {
+                const seen = new Set();
+                const out = [];
+                for (const f of feats) {
+                    const key = f.layer.id + '|' + JSON.stringify(f.properties);
+                    if (seen.has(key)) continue;
+                    seen.add(key);
+                    let geometry = null;
+                    try {
+                        geometry = (f.toJSON ? f.toJSON() : f).geometry || null;
+                    } catch (err) {
+                        geometry = null;
+                    }
+                    out.push({layer: f.layer.id, source: f.source, sourceLayer: f.sourceLayer || '',
+                        properties: f.properties, geometry: geometry});
+                    if (out.length >= max) break;
+                }
+                return out;
+            };
+            """;
+
+    private static final JsonMapper JSON = JsonMapper.builder().build();
+
+    private static String toJson(Object value) {
+        return JSON.writeValueAsString(value);
+    }
+
+    /**
+     * Sets a layout property of a style layer, see the MapLibre style specification.
+     *
+     * @param layerId the id of the style layer
+     * @param name    the property name, e.g. "visibility"
+     * @param value   the value: number, string, boolean, or lists/maps for expressions
+     */
+    public void setLayoutProperty(String layerId, String name, Object value) {
+        js("map.setLayoutProperty($layerId, $name, $value);",
+                Map.of("layerId", toJson(layerId), "name", toJson(name), "value", toJson(value)));
+    }
+
+    /**
+     * Sets a paint property of a style layer, see the MapLibre style specification.
+     *
+     * @param layerId the id of the style layer
+     * @param name    the property name, e.g. "raster-opacity"
+     * @param value   the value: number, string, boolean, or lists/maps for expressions
+     */
+    public void setPaintProperty(String layerId, String name, Object value) {
+        js("map.setPaintProperty($layerId, $name, $value);",
+                Map.of("layerId", toJson(layerId), "name", toJson(name), "value", toJson(value)));
+    }
+
+    /**
+     * Shows or hides a style layer.
+     *
+     * @param layerId the id of the style layer
+     * @param visible true to show, false to hide
+     */
+    public void setLayerVisible(String layerId, boolean visible) {
+        setLayoutProperty(layerId, "visibility", visible ? "visible" : "none");
+    }
+
+    /**
+     * Shows or hides all style layers whose id starts with the given prefix. Handy for layers
+     * coming from a style JSON. The matching is done on the client side.
+     *
+     * @param layerIdPrefix the id prefix
+     * @param visible       true to show, false to hide
+     */
+    public void setLayersVisibleByPrefix(String layerIdPrefix, boolean visible) {
+        js("""
+                const prefix = $prefix;
+                map.getStyle().layers
+                    .filter(l => l.id.startsWith(prefix))
+                    .forEach(l => map.setLayoutProperty(l.id, 'visibility', $visibility));
+                """, Map.of("prefix", toJson(layerIdPrefix), "visibility", toJson(visible ? "visible" : "none")));
+    }
+
+    /**
+     * Queries the rendered features at the given coordinate, topmost first. Checks exactly the
+     * point, without a tolerance.
+     *
+     * @param coordinate the coordinate (lng, lat)
+     * @param callback   called with the features; an empty list if the style is not loaded yet
+     * @see RenderedFeature
+     */
+    public void queryRenderedFeatures(Coordinate coordinate, SerializableConsumer<List<RenderedFeature>> callback) {
+        queryRenderedFeatures(coordinate, 0, callback);
+    }
+
+    /**
+     * Queries the rendered features at the given coordinate, topmost first.
+     *
+     * @param coordinate  the coordinate (lng, lat)
+     * @param pixelRadius 0 to query exactly the point, otherwise a box of +-pixelRadius pixels
+     *                    around the point
+     * @param callback    called with the features; an empty list if the style is not loaded yet
+     * @param layerIds    optional ids of style layers to limit the query to (layers not in the
+     *                    style are ignored)
+     * @see RenderedFeature
+     */
+    public void queryRenderedFeatures(Coordinate coordinate, int pixelRadius,
+                                      SerializableConsumer<List<RenderedFeature>> callback, String... layerIds) {
+        Map<String, Object> vars = new HashMap<>();
+        vars.put("lng", Double.toString(coordinate.x));
+        vars.put("lat", Double.toString(coordinate.y));
+        vars.put("radius", Integer.toString(Math.max(0, pixelRadius)));
+        vars.put("layerIds", toJson(layerIds == null ? new String[0] : layerIds));
+        js(COLLECT_FEATURES_JS + """
+                const p = map.project([$lng, $lat]);
+                const r = $radius;
+                const wanted = $layerIds;
+                const options = {};
+                if (wanted.length) {
+                    options.layers = wanted.filter(id => map.getLayer(id));
+                    if (!options.layers.length) {
+                        return "[]";
+                    }
+                }
+                const geom = r > 0 ? [[p.x - r, p.y - r], [p.x + r, p.y + r]] : p;
+                return JSON.stringify(collectFeatures(map.queryRenderedFeatures(geom, options), 100));
+                """, vars).then(String.class, json -> callback.accept(RenderedFeature.parseList(json)));
     }
 
     public void fitBounds(Geometry geometry) {
@@ -848,8 +1008,13 @@ public class MapLibre extends AbstractVelocityJsComponent implements HasSize, Ha
         private final Coordinate coordinate;
         private final Coordinate pixelCoordinate;
         private Layer layer;
+        private List<RenderedFeature> renderedFeatures = List.of();
 
         public MapClickEvent(DomEvent domEvent) {
+            if (domEvent.getEventData().has("event.features")) {
+                this.renderedFeatures = RenderedFeature.parseList(
+                        domEvent.getEventData().get("event.features").asString());
+            }
             if (domEvent.getEventData().has("event.featureId")) {
                 String fId = domEvent.getEventData().get("event.featureId").asString();
                 this.layer = idToLayer.get(fId);
@@ -869,6 +1034,21 @@ public class MapLibre extends AbstractVelocityJsComponent implements HasSize, Ha
 
         public Point getPoint() {
             return MapLibre.gf.createPoint(coordinate);
+        }
+
+        /**
+         * @return the click position in pixels relative to the map
+         */
+        public Coordinate getPixelCoordinate() {
+            return pixelCoordinate;
+        }
+
+        /**
+         * @return the rendered features under the click point, topmost first, or an empty list
+         * if the listener was not added with includeRenderedFeatures
+         */
+        public List<RenderedFeature> getRenderedFeatures() {
+            return renderedFeatures;
         }
 
         public Layer getLayer() {
