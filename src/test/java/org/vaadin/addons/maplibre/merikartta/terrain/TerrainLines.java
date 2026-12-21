@@ -6,7 +6,7 @@ import java.util.List;
 
 /**
  * The terrain line and symbol layers, drawn above the water areas of the background map (but
- * below the place names): edges, streams, contours, roads, buildings, power lines and the point
+ * below the place names): edges, streams, contours, roads, railways, buildings, power lines and the point
  * symbols.
  */
 public final class TerrainLines {
@@ -35,6 +35,9 @@ public final class TerrainLines {
         }
         for (Tieluokka luokka : Tieluokka.values()) {
             layers.add(new TieTaytto(luokka));
+        }
+        for (Rautatie.Osa osa : Rautatie.Osa.values()) {
+            layers.add(new Rautatie(osa));
         }
         layers.addAll(List.of(
                 new Pistolaituri(),

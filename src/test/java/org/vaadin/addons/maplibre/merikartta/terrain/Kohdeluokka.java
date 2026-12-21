@@ -76,6 +76,8 @@ public final class Kohdeluokka {
     // --- water
     public static final int VIRTAVESI_KAPEA_36311 = 36311;
     public static final int VIRTAVESI_KAPEA_36312 = 36312;
+    /** The centerline of a wide river (virtavesialue) on the generalized zoom levels 12-13. */
+    public static final int VIRTAVESI_KESKIVIIVA_36314 = 36314;
     public static final int LAHDE = 36100;
     public static final int VESIKUOPPA = 36400;
     public static final int VIRTAUSNUOLI_36392 = 36392;
@@ -89,6 +91,9 @@ public final class Kohdeluokka {
     public static final int KAVELY_JA_PYORATIE = 12314;
     public static final int POLKU = 12313;
     public static final int AJOPOLKU = 12316;
+
+    // --- railways (the classes MML's background map style draws as railways)
+    public static final int[] RAUTATIET = {14110, 14111, 14112, 14121, 14131, 14151, 14152};
 
     // --- contours and terrain forms
     public static final int KORKEUSKAYRA = 52100;
