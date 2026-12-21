@@ -6,15 +6,17 @@ import java.io.UncheckedIOException;
 import java.nio.charset.StandardCharsets;
 
 /**
- * The Finnish nautical chart style from the mtkgeo project: MML's vector background map
- * (avoin-karttakuva.maanmittauslaitos.fi) with a terrain map style on close zoom levels,
+ * The Finnish nautical chart style from the mtkgeo project: a terrain map style on own vector
+ * tiles from the Finnish topographic database (MTK, zoom levels 10-14) and MML's vector background
+ * map (avoin-karttakuva.maanmittauslaitos.fi) on the zoom levels below, generalized contours,
  * and depth areas, contours, soundings, fairways and aids to navigation (Traficom,
  * Väylävirasto) from a PMTiles archive on top.
  * <p>
- * The style JSON is exported from the mtkgeo viewer with {@code tools/export-style.mjs}
+ * The style JSON is exported from the mtkgeo viewer with
+ * {@code node tools/export-style.mjs merikartta-style.json "?oma&korkeus=korkeus-yleis"}
  * (re-export it after style changes there). The environment specific parts are placeholders:
  * {@code {MML_API_KEY}} and {@code {MERI_DATA_URL}}, the base URL that serves
- * {@code meri.pmtiles} and {@code sprite/merisprite*}.
+ * {@code meri.pmtiles}, {@code mtk.pmtiles}, {@code korkeus-yleis.pmtiles} and {@code sprite/merisprite*}.
  * <p>
  * Without an API key the MML base map is loaded through a caching proxy that adds the key on
  * the server (mtkgeo {@code mml-proxy}, e.g. {@code https://mml.paik.at}).

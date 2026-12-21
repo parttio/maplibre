@@ -6,7 +6,7 @@ import java.util.List;
 import java.util.function.Function;
 
 /**
- * The terrain area layers, drawn below the water areas of the background map: marshes, fields,
+ * The terrain area layers, drawn below the water areas of the background map: scrub, marshes, fields,
  * parks, rocks, patterned areas and airports.
  */
 public final class TerrainAreas {
@@ -16,6 +16,7 @@ public final class TerrainAreas {
 
     /** Area types that exist in {@link KohdeluokkaAlue#SOURCE_LAYERS}, in drawing order. */
     private static final List<Function<String, LayerDefinition>> PER_SOURCE_LAYER = List.of(
+            Varvikko::new,
             Soistuma::new,
             Suo::new,
             Avosuo::new,
@@ -26,8 +27,9 @@ public final class TerrainAreas {
             Hietikko::new,
             Louhos::new,
             Kallioalue::new,
+            Kivikko::new,
             Avoinmetsamaa::new,
-            Varvikko::new);
+            Vesijatto::new);
 
     /**
      * @return the layers from the bottom up

@@ -11,7 +11,7 @@ import java.util.List;
 
 /**
  * Buildings (rakennus) colored by the use: residential black-gray, commercial, public and
- * industrial light gray, holiday homes green. The feature class code divided by ten tells the
+ * industrial dark gray, holiday homes green. The feature class code divided by ten tells the
  * use (4221x residential, 4222x commercial and public, 4223x holiday, 4224x industrial).
  */
 public class Rakennus extends TerrainFillLayer {
@@ -20,7 +20,7 @@ public class Rakennus extends TerrainFillLayer {
         super("mk-rakennus", MmlSourceLayers.RAKENNUS, TerrainStyle.TERRAIN_ZOOM);
         setPaint(new FillPaint() {{
             setFillColor(new Match(new Floor(new Divide(new Get("kohdeluokka"), 10)))
-                    .whenAny(List.of(4222, 4224), HexColor.of("#aaaaaa"))
+                    .whenAny(List.of(4222, 4224), HexColor.of("#5e5e5e"))
                     .when(4223, HexColor.of("#3fd47a"))
                     .otherwise(HexColor.of("#333333")));
             setFillOutlineColor(NamedColor.BLACK);

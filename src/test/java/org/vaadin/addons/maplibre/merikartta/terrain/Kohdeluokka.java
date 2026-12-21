@@ -45,6 +45,7 @@ public final class Kohdeluokka {
     public static final int HIETIKKO = 34300;
     public static final int LOUHOS = 32500;
     public static final int KALLIO = 34100;
+    public static final int KIVIKKO = 34700;
     public static final int AVOIN_METSAMAA = 39110;
     public static final int VARVIKKO = 39120;
     public static final int AVOIN_VESIJATTO = 39130;
