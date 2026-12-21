@@ -918,7 +918,8 @@ public class MapLibre extends AbstractVelocityJsComponent implements HasSize, Ha
         js("""
                 return JSON.stringify(map.getStyle().layers.map(l => ({
                     id: l.id, type: l.type, source: l.source, sourceLayer: l['source-layer'],
-                    minzoom: l.minzoom, maxzoom: l.maxzoom, paint: l.paint, layout: l.layout
+                    minzoom: l.minzoom, maxzoom: l.maxzoom, paint: l.paint, layout: l.layout,
+                    filter: l.filter
                 })));
                 """).then(String.class, json -> res.complete(StyleLayerInfo.parseList(json)));
         return res;
