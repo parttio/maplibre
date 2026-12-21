@@ -1,11 +1,10 @@
 package org.vaadin.addons.maplibre.merikartta.terrain;
 
 import org.vaadin.addons.maplibre.dto.FillLayerDefinition;
-import org.vaadin.addons.maplibre.merikartta.layers.MmlBaseMapLayers;
 
 /**
- * Base class of the terrain fill layers: reads a source layer of MML's background map
- * ({@code taustakartta} source).
+ * Base class of the terrain fill layers: reads a source layer of the own topographic database tiles
+ * ({@link MtkSource}, in the schema of MML's background map).
  */
 public abstract class TerrainFillLayer extends FillLayerDefinition {
 
@@ -16,7 +15,7 @@ public abstract class TerrainFillLayer extends FillLayerDefinition {
      */
     protected TerrainFillLayer(String id, String sourceLayer, int minZoom) {
         super(id);
-        setSource(MmlBaseMapLayers.SOURCE);
+        setSource(MtkSource.ID);
         setSourceLayer(sourceLayer);
         setMinZoom(minZoom);
     }

@@ -32,9 +32,15 @@ public final class TerrainLines {
         // the casings of all the road classes first, then the fills on top of them
         for (Tieluokka luokka : Tieluokka.values()) {
             layers.add(new TieReuna(luokka));
+            if (luokka.hasSmallVariant()) {
+                layers.add(new TieReuna(luokka, true));
+            }
         }
         for (Tieluokka luokka : Tieluokka.values()) {
             layers.add(new TieTaytto(luokka));
+            if (luokka.hasSmallVariant()) {
+                layers.add(new TieTaytto(luokka, true));
+            }
         }
         for (Rautatie.Osa osa : Rautatie.Osa.values()) {
             layers.add(new Rautatie(osa));
@@ -54,6 +60,8 @@ public final class TerrainLines {
                 new Karttasymboli(),
                 new Lahde(),
                 new Virtausnuoli(),
+                YleistettyKorkeuskayraNimio.generalized(),
+                YleistettyKorkeuskayraNimio.mtk(),
                 new KorkeuskayraNimio()));
         return layers;
     }

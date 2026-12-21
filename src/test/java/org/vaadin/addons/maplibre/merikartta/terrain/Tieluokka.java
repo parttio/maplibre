@@ -18,6 +18,9 @@ public enum Tieluokka {
     /** Connecting roads, numbered and unnumbered. */
     YHDYSTIE(3, List.of(12131, 12132), 6, 3, 30, 6, 1.5, 30);
 
+    /** The zoom level where the variant for the small zoom levels ({@link #hasSmallVariant()}) ends. */
+    public static final int SMALL_VARIANT_MAX_ZOOM = 12;
+
     private final int number;
     private final List<Integer> codes;
     private final double casingZoom;
@@ -52,13 +55,29 @@ public enum Tieluokka {
         return this == PAATIE ? new All(Numbered.roads(), inClass) : inClass;
     }
 
-    /** @return the width of the casing, from zoom level 6 to 20 */
-    public Expression casingWidth() {
-        return RoadWidth.of(casingZoom, casingWidth, 20, casingWidthMax);
+    /**
+     * @return the filter of the variant for the zoom levels 10-11 ({@link #hasSmallVariant()}):
+     * only the numbered roads, the others are drawn as thin drive ways ({@link Ajotie})
+     */
+    public Expression smallFilter() {
+        return new All(Numbered.roads(), filter());
     }
 
-    /** @return the width of the fill, from the zoom level 3 or 6 to 20 */
+    /**
+     * @return true if the class has a separate variant for the zoom levels 10-11
+     * ({@link #smallFilter()}): the connecting roads, otherwise the towns turn red
+     */
+    public boolean hasSmallVariant() {
+        return this == YHDYSTIE;
+    }
+
+    /** @return the width of the casing, from zoom level 6 to 20, narrower on 10-11 */
+    public Expression casingWidth() {
+        return RoadWidth.narrow(casingZoom, casingWidth, 20, casingWidthMax);
+    }
+
+    /** @return the width of the fill, from the zoom level 3 or 6 to 20, narrower on 10-11 */
     public Expression fillWidth() {
-        return RoadWidth.of(fillZoom, fillWidth, 20, fillWidthMax);
+        return RoadWidth.narrow(fillZoom, fillWidth, 20, fillWidthMax);
     }
 }

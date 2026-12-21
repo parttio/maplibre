@@ -39,6 +39,8 @@ public final class TerrainAreas {
         PER_SOURCE_LAYER.forEach(type -> KohdeluokkaAlue.SOURCE_LAYERS.forEach(sl -> layers.add(type.apply(sl))));
         layers.add(new Lentokenttaalue());
         layers.add(new Autoliikennealue());
+        // the generalized contours of the small zoom levels above the areas, otherwise marshes hide them
+        layers.addAll(YleistettyKorkeuskayra.create());
         return layers;
     }
 }

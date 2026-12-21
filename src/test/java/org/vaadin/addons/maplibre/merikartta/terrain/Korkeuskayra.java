@@ -16,7 +16,7 @@ import org.vaadin.addons.maplibre.dto.expressions.When;
 public class Korkeuskayra extends TerrainLineLayer {
 
     public Korkeuskayra() {
-        super("mk-korkeuskayra", MmlSourceLayers.KORKEUS, TerrainStyle.TERRAIN_ZOOM);
+        super("mk-korkeuskayra", MmlSourceLayers.KORKEUS, TerrainStyle.KAYRA_ZOOM);
         setFilter(new All(new EqualTo(new Get("kohdeluokka"), Kohdeluokka.KORKEUSKAYRA), Korkeus.moduloEquals(5000, 0)));
         setPaint(new LinePaint() {{
             setLineColor(Interpolate.linear().zoomStops(12, new RgbColor(164, 50, 50, 0.0), 13, new RgbColor(164, 50, 50)));

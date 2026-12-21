@@ -14,7 +14,7 @@ import java.util.List;
 public class Apukayra extends TerrainLineLayer {
 
     public Apukayra() {
-        super("mk-apukayra", MmlSourceLayers.KORKEUS, TerrainStyle.TERRAIN_ZOOM);
+        super("mk-apukayra", MmlSourceLayers.KORKEUS, TerrainStyle.KAYRA_ZOOM);
         setFilter(new All(new EqualTo(new Get("kohdeluokka"), Kohdeluokka.KORKEUSKAYRA), Korkeus.moduloEquals(5000, 2500)));
         setPaint(new LinePaint() {{
             setLineColor(Interpolate.linear().zoomStops(12, new RgbColor(164, 50, 50, 0.0), 13, new RgbColor(164, 50, 50)));
